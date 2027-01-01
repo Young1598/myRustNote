@@ -4,50 +4,51 @@ enum Operation {
     InvalidCommand(String),
 }
 
-fn get_operation(input: &String) -> Operation {
-    // 这里不用expect话类型就不符合，有没有更好的写法
-    if input.chars().nth(0).expect("Empty input") != '/' {
-        return Operation::SendMessage(input.to_string())
+fn get_operation(input: &str) -> Operation {
+    if !input.starts_with('/') {
+        return Operation::SendMessage(input.to_string());
     }
 
-    // 这里有个问题，/nick不是无效指令，但是只有/nick是无效指令，因为后面至少还得跟上一个非空字符
-    // 这里默认符合题目中的三种情况，这个题目的表述要改进一下
-    // 防止/nickki这种被识别为nick
-    if &input[0..6] == "/nick " {
-        return Operation::ChangeName((&input[6..]).to_string());
+    let (command, argument) = input.split_once(' ').unwrap_or((input, ""));
+
+    if command == "/nick" && !argument.is_empty() {
+        return Operation::ChangeName(argument.to_owned());
     }
     else {
-        let end = input.find(' ').expect("No space");
-        return Operation::InvalidCommand((&input[..end]).to_string());
+        return Operation::InvalidCommand(command.to_owned());
     }
 }
 
 impl Operation {
     fn preview_example(&self) {
         match self {
-            Operation::ChangeName(text) => {
-                println!("Change nickname to \"{text}\"");
+            Operation::ChangeName(name) => {
+                println!("Change nickname to \"{name}\"");
             },
             Operation::SendMessage(text) => {
                 println!("Send message \"{text}\"");
             },
-            Operation::InvalidCommand(text) => {
-                println!("invalid command \"{text}\"");
-            }
+            Operation::InvalidCommand(command) => {
+                println!("invalid command \"{command}\"");
+            },
         }
     }
 }
 
 fn main() {
-    let input1 = String::from("See you tomorrow");
-    let input2 = String::from("/nick Lin Bei");
-    let input3 = String::from("/join lobby");
+    for input in ["See you tomorrow", "/nick Lin Bei", "/join lobby"] {
+        get_operation(input).preview_example();
+    }
 
-    let input1 = get_operation(&input1);
-    let input2 = get_operation(&input2);
-    let input3 = get_operation(&input3);
+    // let input1 = String::from("See you tomorrow");
+    // let input2 = String::from("/nick Lin Bei");
+    // let input3 = String::from("/join lobby");
 
-    input1.preview_example();
-    input2.preview_example();
-    input3.preview_example();
+    // let input1 = get_operation(&input1);
+    // let input2 = get_operation(&input2);
+    // let input3 = get_operation(&input3);
+
+    // input1.preview_example();
+    // input2.preview_example();
+    // input3.preview_example();
 }
